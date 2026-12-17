@@ -1,12 +1,12 @@
 # CitySense: pothole detection with YOLOv8
 
-CitySense finds potholes in road video with a fine-tuned YOLOv8 Nano model, and includes a Next.js map dashboard that shows how a city could monitor them. I built it solo for the 2026 Technology Leaders of Tomorrow Competition.
+CitySense finds potholes in road video with a fine-tuned YOLOv8 Nano model, and shows the detections on a Next.js map dashboard. I built it solo for the 2026 Technology Leaders of Tomorrow Competition.
 
 **[Live dashboard](https://city-sense-lac.vercel.app)** · **[Model weights and demo video](https://drive.google.com/drive/folders/1AIfIqyCbBTHCANjXbXII_jTsfHdNpa6C?usp=share_link)**
 
-![CitySense dashboard with metric cards above a dark map of Fujairah](docs/dashboard.jpg)
+![CitySense dashboard with three metric cards above a dark map, with detection pins coloured by confidence](docs/dashboard.jpg)
 
-*The dashboard is a concept demo: its map pins are simulated.*
+*The detections are real. Their positions follow a simulated route, because the sample video has no GPS.*
 
 ## How it works
 
@@ -16,7 +16,7 @@ road video -> YOLOv8 Nano -> detections.json + annotated video + text report
 
 1. `train.py` fine-tunes `yolov8n.pt` on a single `pothole` class, for 25 epochs at 640 px on Apple Silicon.
 2. `main.py` runs the model over a video, saves an annotated copy, and writes each detection to `detections.json` with a summary in `city_report.txt`.
-3. `citysense-dash/` is the Next.js and Mapbox dashboard.
+3. `citysense-dash/` is the Next.js and Mapbox dashboard. It loads the detections and works out its totals from them.
 
 ## Results
 
@@ -50,8 +50,7 @@ To retrain, put a YOLO-format dataset in `datasets/` and run `python train.py`. 
 ## Limitations and next steps
 
 - Detections use one fixed location. Reading GPS from the video would give each one a real position.
-- The dashboard does not read `detections.json` yet, so its pins and metric cards are fixed or simulated.
-- The 5G link to the dashboard is a design idea and is not implemented here.
+- The dashboard shows saved results. It does not receive live data yet.
 - Tracking potholes across frames would turn detections into a count of unique potholes.
 
 ## Author
