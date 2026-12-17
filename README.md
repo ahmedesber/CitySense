@@ -1,53 +1,61 @@
-# 🛣️ CitySense: Next-Gen Road Intelligence
-### *Edge AI Detection & 5G URLLC Monitoring System*
+# CitySense: pothole detection with YOLOv8
 
-![Project Status](https://img.shields.io/badge/Status-Production--Ready-green?style=for-the-badge)
-![Tech Stack](https://img.shields.io/badge/Tech-YOLOv8%20|%20Next.js%20|%205G-blue?style=for-the-badge)
-![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)
+CitySense finds potholes in road video with a fine-tuned YOLOv8 Nano model, and includes a Next.js map dashboard that shows how a city could monitor them. I built it solo for the 2026 Technology Leaders of Tomorrow Competition.
 
----
+**[Live dashboard](https://city-sense-lac.vercel.app)** · **[Model weights and demo video](https://drive.google.com/drive/folders/1AIfIqyCbBTHCANjXbXII_jTsfHdNpa6C?usp=share_link)**
 
-### 🎯 At A Glance
-**CitySense** is a solo-engineered Smart City solution that automates road infrastructure maintenance. By deploying high-speed **YOLOv8** models at the edge, we reduce detection latency to **12ms**, enabling real-time damage mapping via **5G networks**.
+![CitySense dashboard with metric cards above a dark map of Fujairah](docs/dashboard.jpg)
 
-🔗 **[Launch Live Dashboard](https://city-sense-lac.vercel.app)** | 📂 **[Access Models & Data](https://drive.google.com/drive/folders/1AIfIqyCbBTHCANjXbXII_jTsfHdNpa6C?usp=share_link)**
+*The dashboard is a concept demo: its map pins are simulated.*
 
----
-
-## ⚡ Performance Excellence
-We don't just detect; we optimize. CitySense is built for the **URLLC (Ultra-Reliable Low-Latency)** standards of tomorrow's 5G infrastructure.
-
-| Metric | Achievement | Impact |
-| :--- | :--- | :--- |
-| **Model Accuracy** | **0.87 F1-Score** | High-precision pothole detection |
-| **Edge Latency** | **12ms** | Real-time reporting at highway speeds |
-| **Detection Scale** | **Dual-Node (TR/UAE)** | Cross-border cloud synchronization |
-
----
-
-## 🛠️ The Innovation Stack
-
-### 🧠 Edge AI Brain
-* **Model:** YOLOv8 Nano (Fine-tuned on RDD2022).
-* **Optimization:** Quantized for M1/Edge hardware to maintain 96% confidence.
-
-### 📡 5G Sync Engine
-* **Architecture:** Simulated 5G URLLC pipeline for zero-jitter data transmission.
-* **Cloud:** Next.js 16 + Vercel for instant visualization.
-
----
-
-## 🏗️ Technical Blueprint
+## How it works
 
 ```text
-[Camera] ➔ [YOLOv8 Edge Inference (12ms)] ➔ [5G URLLC Stream] ➔ [React Dashboard]
-Note on Assets: To maintain repository speed, the best.pt weights and the 50MB CitySense Demo Video are hosted in our External Asset Cloud.
+road video -> YOLOv8 Nano -> detections.json + annotated video + text report
+```
 
-👤 The Engineer
-Ahmad Esber Computer Engineering @ İstinye University
+1. `train.py` fine-tunes `yolov8n.pt` on a single `pothole` class, for 25 epochs at 640 px on Apple Silicon.
+2. `main.py` runs the model over a video, saves an annotated copy, and writes each detection to `detections.json` with a summary in `city_report.txt`.
+3. `citysense-dash/` is the Next.js and Mapbox dashboard.
 
-Role: Lead AI & Full-Stack Developer.
+## Results
 
-Milestone: Developed and deployed the complete CitySense ecosystem solo, following a mid-project partner exit.
+| Measure | Value | Source |
+| :--- | :--- | :--- |
+| F1-score | 0.87 | My own training run (logs not included yet) |
+| Inference time | about 12 ms per frame | My own test on an M1 MacBook Air (logs not included yet) |
+| Sample video | 140 detections in 97 frames, 52% average confidence | `city_report.txt`, `detections.json` |
 
-Developed for the 2026 Technology Leaders of Tomorrow Competition.
+Detections are counted per frame, so one pothole seen in ten frames counts ten times.
+
+## Run it
+
+Download `best.pt` from the link above into `models/`, then:
+
+```bash
+pip install -r requirements.txt
+python main.py --source your_video.mp4 --weights models/best.pt --conf 0.25
+```
+
+For the dashboard:
+
+```bash
+cd citysense-dash
+npm install
+npm run dev
+```
+
+To retrain, put a YOLO-format dataset in `datasets/` and run `python train.py`. I used pothole images from RDD2022.
+
+## Limitations and next steps
+
+- Detections use one fixed location. Reading GPS from the video would give each one a real position.
+- The dashboard does not read `detections.json` yet, so its pins and metric cards are fixed or simulated.
+- The 5G link to the dashboard is a design idea and is not implemented here.
+- Tracking potholes across frames would turn detections into a count of unique potholes.
+
+## Author
+
+Ahmad Esber, Computer Engineering student at İstinye University · [LinkedIn](https://www.linkedin.com/in/ahmad-esber-b611a8265)
+
+Released under the MIT License.
