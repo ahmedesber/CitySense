@@ -20,13 +20,17 @@ road video -> YOLOv8 Nano -> detections.json + annotated video + text report
 
 ## Results
 
-| Measure | Value | Source |
-| :--- | :--- | :--- |
-| F1-score | 0.87 | My own training run (logs not included yet) |
-| Inference time | about 12 ms per frame | My own test on an M1 MacBook Air (logs not included yet) |
-| Sample video | 140 detections in 97 frames, 52% average confidence | `city_report.txt`, `detections.json` |
+Measured on the 40 validation images, which contain 89 labelled potholes, at a confidence threshold of 0.25.
 
-Detections are counted per frame, so one pothole seen in ten frames counts ten times.
+| Measure | Value | Meaning |
+| :--- | :--- | :--- |
+| Precision | 0.88 | 51 of 58 detections were real potholes |
+| Recall | 0.57 | 51 of 89 potholes were found |
+| F1-score | 0.69 | Precision and recall combined |
+
+![Confusion matrix: 51 potholes found, 38 missed, 7 false detections](docs/confusion_matrix.png)
+
+On the sample road video, the model made 140 detections across 97 frames, with an average confidence of 52%. Detections are counted per frame, so one pothole seen in ten frames counts ten times.
 
 ## Run it
 
@@ -45,12 +49,17 @@ npm install
 npm run dev
 ```
 
-To retrain, put a YOLO-format dataset in `datasets/` and run `python train.py`. I used pothole images from RDD2022.
+To retrain, put a YOLO-format dataset in `datasets/` and run `python train.py`.
+
+## Dataset
+
+[Reduced Pothole Dataset](https://universe.roboflow.com/pothole-detection-dataset-1/reduced-pothole-dataset) from Roboflow Universe: 201 labelled images, licensed under CC BY 4.0.
 
 ## Limitations and next steps
 
 - Detections use one fixed location. Reading GPS from the video would give each one a real position.
 - The dashboard shows saved results. It does not receive live data yet.
+- The model misses about four in ten potholes. The dataset is small, so more training images are the most useful next step.
 - Tracking potholes across frames would turn detections into a count of unique potholes.
 
 ## Author
